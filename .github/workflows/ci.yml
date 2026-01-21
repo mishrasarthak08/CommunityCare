@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  backend-test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Use Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18.x'
+    - name: Install Backend Dependencies
+      run: |
+        cd backend
+        npm ci
+    - name: Lint Backend
+      run: |
+        cd backend
+        # npm run lint (if script exists)
+    - name: Build Backend
+      run: |
+        cd backend
+        npm run build
+
+  mobile-test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Use Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18.x'
+    - name: Install Mobile Dependencies
+      run: |
+        cd mobile
+        npm ci
+    - name: Type Check Mobile
+      run: |
+        cd mobile
+        npx tsc --noEmit

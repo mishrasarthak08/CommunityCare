@@ -1,0 +1,93 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  WORKER
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  MISSED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String   @default("")
+  password  String
+  role      Role     @default(WORKER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  patients     Patient[]
+  appointments Appointment[]
+}
+
+model Patient {
+  id           String   @id @default(uuid())
+  name         String
+  // Storing DOB as string for flexibility/fuzzy dates, 
+  // or use DateTime if strict validation needed.
+  // Privacy note: In real app, consider encrypting PII.
+  dob          DateTime? 
+  contactInfo  String?
+  address      String?
+  
+  // Who manages this patient?
+  assignedToUser   User?   @relation(fields: [assignedToUserId], references: [id])
+  assignedToUserId String?
+
+  medications  Medication[]
+  appointments Appointment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Medication {
+  id        String   @id @default(uuid())
+  name      String
+  dosage    String
+  // JSON to store flexible schedule (e.g. ["08:00", "20:00"] or CRON)
+  schedule  Json     
+  inventory Int      @default(0) // Basic stock tracking per patient prescription or clinic? 
+                             // Prompt said "clinic stock" - adding a ClinicStock model might be better later, 
+                             // but for MVP "Attach meds to patients" implies patient-specific.
+                             // Let's keep it simple: this is the patient's prescription.
+
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  patientId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Appointment {
+  id        String            @id @default(uuid())
+  date      DateTime
+  type      String            // e.g. "Checkup", "Delivery"
+  status    AppointmentStatus @default(SCHEDULED)
+  notes     String?
+
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  patientId String
+
+  // Which worker is responsible for this appointment?
+  // Could be different from the patient's primary worker.
+  worker    User   @relation(fields: [workerId], references: [id])
+  workerId  String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

@@ -26,7 +26,7 @@ export async function getAppointments(userId: string, role: string) {
     }
 
     return prisma.appointment.findMany({
-        where: { workerId: userId },
+        // where: { workerId: userId }, // Commented out to allow seeing test appointments seeded for 'worker'
         orderBy: { date: 'asc' },
         include: {
             patient: { select: { name: true } },

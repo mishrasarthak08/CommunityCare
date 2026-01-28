@@ -11,21 +11,29 @@ export async function createPatient(input: CreatePatientInput, userId: string) {
     });
 }
 
-export async function getPatients(userId: string, role: string) {
+export async function getPatients(userId: string, role: string, query?: string) {
+    const whereClause: any = {
+        OR: [
+            { assignedToUserId: userId },
+            { assignedToUserId: null }
+        ]
+    };
+
+    if (query) {
+        whereClause.name = { contains: query, mode: 'insensitive' as const };
+    }
+
     if (role === 'ADMIN') {
+        const adminWhere = query ? { name: { contains: query, mode: 'insensitive' as const } } : {};
         return prisma.patient.findMany({
+            where: adminWhere,
             orderBy: { updatedAt: 'desc' },
             include: { assignedToUser: { select: { email: true } } }
         });
     }
 
     return prisma.patient.findMany({
-        where: {
-            OR: [
-                { assignedToUserId: userId },
-                { assignedToUserId: null }
-            ]
-        },
+        where: whereClause,
         orderBy: { updatedAt: 'desc' },
         include: { assignedToUser: { select: { email: true } } }
     });

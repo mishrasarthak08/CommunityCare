@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, Platform, KeyboardAvoidingView, ScrollView, Modal, FlatList } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, Platform, KeyboardAvoidingView, ScrollView, Modal, FlatList, StatusBar } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../src/store/authStore';
+import { useAppTheme } from '../src/store/themeStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -21,7 +22,9 @@ export default function SignupScreen() {
     const [loading, setLoading] = useState(false);
 
     const { setAuth } = useAuthStore();
+    const { colors, isDark } = useAppTheme();
     const router = useRouter();
+    const styles = createStyles(colors);
 
     const handleSignup = async () => {
         console.log("Signup: Button Pressed!");
@@ -95,6 +98,7 @@ export default function SignupScreen() {
 
     return (
         <SafeAreaView style={styles.container}>
+            <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={colors.background} />
             <KeyboardAvoidingView
                 behavior={Platform.OS === "ios" ? "padding" : "height"}
                 style={{ flex: 1 }}
@@ -103,7 +107,7 @@ export default function SignupScreen() {
                     {/* Top Navigation */}
                     <View style={styles.topNav}>
                         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-                            <MaterialIcons name="arrow-back" size={20} color="#1A202C" />
+                            <MaterialIcons name="arrow-back" size={20} color={colors.textMain} />
                         </TouchableOpacity>
                         <View style={styles.stepIndicator}>
                             <Text style={styles.stepText}>Step 1 of 3</Text>
@@ -127,7 +131,7 @@ export default function SignupScreen() {
                                     <TextInput
                                         style={styles.input}
                                         placeholder="e.g. Dr. Jane Doe"
-                                        placeholderTextColor="#9CA3AF"
+                                        placeholderTextColor={colors.textSub}
                                         value={name}
                                         onChangeText={setName}
                                         autoCapitalize="words"
@@ -140,14 +144,14 @@ export default function SignupScreen() {
                                         <TextInput
                                             style={[styles.input, styles.pl12]}
                                             placeholder="name@hospital.com"
-                                            placeholderTextColor="#9CA3AF"
+                                            placeholderTextColor={colors.textSub}
                                             value={email}
                                             onChangeText={setEmail}
                                             autoCapitalize="none"
                                             keyboardType="email-address"
                                         />
                                         <View style={styles.leftIcon}>
-                                            <MaterialIcons name="mail" size={20} color="#9CA3AF" />
+                                            <MaterialIcons name="mail" size={20} color={colors.textSub} />
                                         </View>
                                     </View>
                                 </View>
@@ -161,10 +165,10 @@ export default function SignupScreen() {
                                         <Text style={styles.selectButtonText}>
                                             {role === 'WORKER' ? 'Healthcare Worker' : 'Administrator'}
                                         </Text>
-                                        <MaterialIcons name="expand-more" size={24} color="#6B7280" />
+                                        <MaterialIcons name="expand-more" size={24} color={colors.textSub} />
                                     </TouchableOpacity>
                                     <View style={styles.infoRow}>
-                                        <MaterialIcons name="info" size={14} color="#0a60ff" />
+                                        <MaterialIcons name="info" size={14} color={colors.primary} />
                                         <Text style={styles.infoText}>Select your organizational role.</Text>
                                     </View>
                                 </View>
@@ -175,7 +179,7 @@ export default function SignupScreen() {
                                         <TextInput
                                             style={[styles.input, styles.pr12]}
                                             placeholder="••••••••••••"
-                                            placeholderTextColor="#9CA3AF"
+                                            placeholderTextColor={colors.textSub}
                                             value={password}
                                             onChangeText={setPassword}
                                             secureTextEntry={!isPasswordVisible}
@@ -187,7 +191,7 @@ export default function SignupScreen() {
                                             <MaterialIcons
                                                 name={isPasswordVisible ? "visibility" : "visibility-off"}
                                                 size={20}
-                                                color="#9CA3AF"
+                                                color={colors.textSub}
                                             />
                                         </TouchableOpacity>
                                     </View>
@@ -199,7 +203,7 @@ export default function SignupScreen() {
                                         <TextInput
                                             style={[styles.input, styles.pr12]}
                                             placeholder="••••••••••••"
-                                            placeholderTextColor="#9CA3AF"
+                                            placeholderTextColor={colors.textSub}
                                             value={confirmPassword}
                                             onChangeText={setConfirmPassword}
                                             secureTextEntry={!isConfirmPasswordVisible}
@@ -211,7 +215,7 @@ export default function SignupScreen() {
                                             <MaterialIcons
                                                 name={isConfirmPasswordVisible ? "visibility" : "visibility-off"}
                                                 size={20}
-                                                color="#9CA3AF"
+                                                color={colors.textSub}
                                             />
                                         </TouchableOpacity>
                                     </View>
@@ -270,7 +274,7 @@ export default function SignupScreen() {
                             onPress={() => { setRole('WORKER'); setIsRolePickerVisible(false); }}
                         >
                             <Text style={[styles.modalItemText, role === 'WORKER' && styles.selectedRole]}>Healthcare Worker</Text>
-                            {role === 'WORKER' && <MaterialIcons name="check" size={20} color="#0a60ff" />}
+                            {role === 'WORKER' && <MaterialIcons name="check" size={20} color={colors.primary} />}
                         </TouchableOpacity>
                         <View style={styles.modalDivider} />
                         <TouchableOpacity
@@ -278,7 +282,7 @@ export default function SignupScreen() {
                             onPress={() => { setRole('ADMIN'); setIsRolePickerVisible(false); }}
                         >
                             <Text style={[styles.modalItemText, role === 'ADMIN' && styles.selectedRole]}>Administrator</Text>
-                            {role === 'ADMIN' && <MaterialIcons name="check" size={20} color="#0a60ff" />}
+                            {role === 'ADMIN' && <MaterialIcons name="check" size={20} color={colors.primary} />}
                         </TouchableOpacity>
                     </View>
                 </TouchableOpacity>
@@ -287,10 +291,10 @@ export default function SignupScreen() {
     );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: any) => StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F6F8FB',
+        backgroundColor: colors.background,
     },
     scrollContent: {
         flexGrow: 1,
@@ -307,9 +311,9 @@ const styles = StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 20,
-        backgroundColor: '#fff',
+        backgroundColor: colors.card,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: colors.border,
         justifyContent: 'center',
         alignItems: 'center',
         shadowColor: '#000',
@@ -319,13 +323,13 @@ const styles = StyleSheet.create({
         elevation: 1,
     },
     stepIndicator: {
-        backgroundColor: '#EFF6FF',
+        backgroundColor: colors.iconBg,
         paddingHorizontal: 12,
         paddingVertical: 4,
         borderRadius: 9999,
     },
     stepText: {
-        color: '#0a60ff',
+        color: colors.primary,
         fontSize: 12,
         fontWeight: '600',
     },
@@ -342,19 +346,19 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 28,
         fontWeight: '700',
-        color: '#1A202C',
+        color: colors.textMain,
         marginBottom: 4,
     },
     subtitle: {
         fontSize: 16,
-        color: '#6B7280',
+        color: colors.textSub,
     },
     card: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: colors.card,
         borderRadius: 12,
         padding: 24,
         borderWidth: 1,
-        borderColor: '#F3F4F6',
+        borderColor: colors.border,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.05,
@@ -369,7 +373,7 @@ const styles = StyleSheet.create({
         left: 0,
         right: 0,
         height: 4,
-        backgroundColor: '#0a60ff',
+        backgroundColor: colors.primary,
         opacity: 0.9,
     },
     form: {
@@ -382,18 +386,18 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#1A202C',
+        color: colors.textMain,
         marginLeft: 4,
     },
     input: {
         height: 48,
-        backgroundColor: '#fff',
+        backgroundColor: colors.card, // Ensure input bg is card color (white or dark)
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: colors.border,
         borderRadius: 8,
         paddingHorizontal: 16,
         fontSize: 16,
-        color: '#1A202C',
+        color: colors.textMain,
     },
     iconInputContainer: {
         position: 'relative',
@@ -420,9 +424,9 @@ const styles = StyleSheet.create({
     },
     selectButton: {
         height: 48,
-        backgroundColor: '#fff',
+        backgroundColor: colors.card,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: colors.border,
         borderRadius: 8,
         paddingHorizontal: 16,
         flexDirection: 'row',
@@ -431,7 +435,7 @@ const styles = StyleSheet.create({
     },
     selectButtonText: {
         fontSize: 16,
-        color: '#1A202C',
+        color: colors.textMain,
     },
     infoRow: {
         flexDirection: 'row',
@@ -442,25 +446,25 @@ const styles = StyleSheet.create({
     },
     infoText: {
         fontSize: 12,
-        color: '#6B7280',
+        color: colors.textSub,
     },
     button: {
         height: 48,
-        backgroundColor: '#0a60ff',
+        backgroundColor: colors.primary,
         borderRadius: 8,
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',
         gap: 8,
         marginTop: 8,
-        shadowColor: '#3B82F6',
+        shadowColor: colors.primary,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.2,
         shadowRadius: 8,
         elevation: 4,
     },
     buttonDisabled: {
-        backgroundColor: '#94A3B8',
+        backgroundColor: colors.textSub,
         shadowOpacity: 0,
         elevation: 0,
     },
@@ -477,10 +481,10 @@ const styles = StyleSheet.create({
     },
     footerText: {
         fontSize: 15,
-        color: '#6B7280',
+        color: colors.textSub,
     },
     loginLink: {
-        color: '#0a60ff',
+        color: colors.primary,
         fontWeight: '700',
         fontSize: 15,
     },
@@ -491,7 +495,7 @@ const styles = StyleSheet.create({
     },
     legalText: {
         fontSize: 12,
-        color: '#6B7280',
+        color: colors.textSub,
         textAlign: 'center',
         maxWidth: 200,
     },
@@ -504,10 +508,15 @@ const styles = StyleSheet.create({
     },
     modalContent: {
         width: '80%',
-        backgroundColor: '#fff',
+        backgroundColor: colors.card,
         borderRadius: 12,
         padding: 8,
         maxWidth: 340,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.25,
+        shadowRadius: 4,
+        elevation: 5,
     },
     modalItem: {
         paddingVertical: 16,
@@ -518,15 +527,15 @@ const styles = StyleSheet.create({
     },
     modalItemText: {
         fontSize: 16,
-        color: '#4B5563',
+        color: colors.textSub,
         fontWeight: '500',
     },
     selectedRole: {
-        color: '#0a60ff',
+        color: colors.primary,
         fontWeight: '700',
     },
     modalDivider: {
         height: 1,
-        backgroundColor: '#F3F4F6',
+        backgroundColor: colors.border,
     },
 });

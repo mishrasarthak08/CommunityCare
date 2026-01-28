@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, Platform, KeyboardAvoidingView, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, Platform, KeyboardAvoidingView, ScrollView, StatusBar } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../src/store/authStore';
+import { useAppTheme } from '../src/store/themeStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -14,7 +15,9 @@ export default function LoginScreen() {
     const [loading, setLoading] = useState(false);
 
     const { setAuth } = useAuthStore();
+    const { colors, isDark } = useAppTheme();
     const router = useRouter();
+    const styles = createStyles(colors);
 
     const handleLogin = async () => {
         console.log("Login: Button Pressed!");
@@ -74,6 +77,7 @@ export default function LoginScreen() {
 
     return (
         <SafeAreaView style={styles.container}>
+            <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={colors.background} />
             <KeyboardAvoidingView
                 behavior={Platform.OS === "ios" ? "padding" : "height"}
                 style={{ flex: 1 }}
@@ -83,7 +87,7 @@ export default function LoginScreen() {
                         {/* Header Section */}
                         <View style={styles.header}>
                             <View style={styles.logoContainer}>
-                                <MaterialIcons name="local-hospital" size={32} color="#0a60ff" />
+                                <MaterialIcons name="local-hospital" size={32} color={colors.primary} />
                             </View>
                             <Text style={styles.title}>Welcome back</Text>
                             <Text style={styles.subtitle}>Sign in to CommunityCare</Text>
@@ -96,7 +100,7 @@ export default function LoginScreen() {
                                 <TextInput
                                     style={styles.input}
                                     placeholder="user@example.com"
-                                    placeholderTextColor="#94A3B8"
+                                    placeholderTextColor={colors.textSub}
                                     value={email}
                                     onChangeText={setEmail}
                                     autoCapitalize="none"
@@ -110,7 +114,7 @@ export default function LoginScreen() {
                                     <TextInput
                                         style={styles.passwordInput}
                                         placeholder="••••••••"
-                                        placeholderTextColor="#94A3B8"
+                                        placeholderTextColor={colors.textSub}
                                         value={password}
                                         onChangeText={setPassword}
                                         secureTextEntry={!isPasswordVisible}
@@ -122,7 +126,7 @@ export default function LoginScreen() {
                                         <MaterialIcons
                                             name={isPasswordVisible ? "visibility" : "visibility-off"}
                                             size={24}
-                                            color="#94A3B8"
+                                            color={colors.textSub}
                                         />
                                     </TouchableOpacity>
                                 </View>
@@ -168,10 +172,10 @@ export default function LoginScreen() {
     );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: any) => StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: colors.background,
     },
     scrollContent: {
         flexGrow: 1,
@@ -191,25 +195,25 @@ const styles = StyleSheet.create({
     logoContainer: {
         width: 64,
         height: 64,
-        backgroundColor: 'rgba(10, 96, 255, 0.1)',
+        backgroundColor: colors.iconBg,
         borderRadius: 16,
         justifyContent: 'center',
         alignItems: 'center',
         marginBottom: 24,
         borderWidth: 1,
-        borderColor: 'rgba(10, 96, 255, 0.05)',
+        borderColor: colors.border,
     },
     title: {
         fontSize: 32,
         fontWeight: '700',
-        color: '#0F172A',
+        color: colors.textMain,
         marginBottom: 8,
         textAlign: 'center',
     },
     subtitle: {
         fontSize: 18,
         fontWeight: '500',
-        color: '#475569',
+        color: colors.textSub,
         textAlign: 'center',
     },
     form: {
@@ -221,26 +225,26 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#475569',
+        color: colors.textSub,
         marginLeft: 4,
     },
     input: {
         height: 56,
-        backgroundColor: '#fff',
+        backgroundColor: colors.card,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: colors.border,
         borderRadius: 8,
         paddingHorizontal: 16,
         fontSize: 16,
-        color: '#0F172A',
+        color: colors.textMain,
     },
     passwordContainer: {
         height: 56,
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#fff',
+        backgroundColor: colors.card,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: colors.border,
         borderRadius: 8,
     },
     passwordInput: {
@@ -248,7 +252,7 @@ const styles = StyleSheet.create({
         height: '100%',
         paddingHorizontal: 16,
         fontSize: 16,
-        color: '#0F172A',
+        color: colors.textMain,
     },
     eyeIcon: {
         padding: 16,
@@ -260,17 +264,17 @@ const styles = StyleSheet.create({
         marginTop: -8,
     },
     forgotPasswordText: {
-        color: '#0a60ff',
+        color: colors.primary,
         fontSize: 14,
         fontWeight: '700',
     },
     button: {
         height: 56,
-        backgroundColor: '#0a60ff',
+        backgroundColor: colors.primary,
         borderRadius: 8,
         justifyContent: 'center',
         alignItems: 'center',
-        shadowColor: '#0a60ff',
+        shadowColor: colors.primary,
         shadowOffset: {
             width: 0,
             height: 4,
@@ -280,7 +284,7 @@ const styles = StyleSheet.create({
         elevation: 4,
     },
     buttonDisabled: {
-        backgroundColor: '#94A3B8',
+        backgroundColor: colors.textSub,
         shadowOpacity: 0,
         elevation: 0,
     },
@@ -299,10 +303,10 @@ const styles = StyleSheet.create({
     dividerLine: {
         flex: 1,
         height: 1,
-        backgroundColor: '#E2E8F0',
+        backgroundColor: colors.border,
     },
     dividerText: {
-        color: '#94A3B8',
+        color: colors.textSub,
         fontSize: 14,
         fontWeight: '500',
     },
@@ -310,13 +314,13 @@ const styles = StyleSheet.create({
         height: 56,
         backgroundColor: 'transparent',
         borderWidth: 2,
-        borderColor: '#E2E8F0',
+        borderColor: colors.border,
         borderRadius: 8,
         justifyContent: 'center',
         alignItems: 'center',
     },
     secondaryButtonText: {
-        color: '#0F172A',
+        color: colors.textMain,
         fontSize: 18,
         fontWeight: '700',
     },

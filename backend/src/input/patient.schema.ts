@@ -10,10 +10,15 @@ export const createPatientSchema = z.object({
 
 export const updatePatientSchema = createPatientSchema.partial();
 
+export const searchPatientSchema = z.object({
+    query: z.string().optional(),
+});
+
 export const patientParamsSchema = z.object({
     id: z.string().uuid(),
 });
 
 export type CreatePatientInput = z.infer<typeof createPatientSchema>;
 export type UpdatePatientInput = z.infer<typeof updatePatientSchema>;
+export type SearchPatientInput = z.infer<typeof searchPatientSchema>;
 export type PatientParams = z.infer<typeof patientParamsSchema>;

@@ -1,6 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { createPatientSchema, updatePatientSchema, patientParamsSchema } from '../input/patient.schema';
+import { createPatientSchema, updatePatientSchema, patientParamsSchema, searchPatientSchema } from '../input/patient.schema';
 import * as patientService from '../services/patient.service';
 
 export async function patientRoutes(app: FastifyInstance) {
@@ -26,11 +26,13 @@ export async function patientRoutes(app: FastifyInstance) {
         '/',
         {
             schema: {
+                querystring: searchPatientSchema,
                 tags: ['Patients'],
             },
         },
         async (request) => {
-            return patientService.getPatients(request.user.id, request.user.role);
+            const { query } = request.query;
+            return patientService.getPatients(request.user.id, request.user.role, query);
         }
     );
 
